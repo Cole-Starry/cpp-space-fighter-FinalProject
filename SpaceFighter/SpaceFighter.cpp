@@ -7,6 +7,7 @@
 
 using namespace KatanaEngine;
 
+int gold = 0;
 
 SpaceFighter::SpaceFighter()
 {

@@ -36,6 +36,9 @@
     <Filter Include="Source Files\Game Objects\Misc">
       <UniqueIdentifier>{02ce19ac-33ef-46f4-b36c-95e29c76d41f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Game Objects\Ships\EnemyShip">
+      <UniqueIdentifier>{e8cb3520-f71d-4823-8905-e409d313ebbc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd">
@@ -83,12 +86,6 @@
     <ClCompile Include="Projectile.cpp">
       <Filter>Source Files\Game Objects\Weapons</Filter>
     </ClCompile>
-    <ClCompile Include="BioEnemyShip.cpp">
-      <Filter>Source Files\Game Objects\Ships</Filter>
-    </ClCompile>
-    <ClCompile Include="EnemyShip.cpp">
-      <Filter>Source Files\Game Objects\Ships</Filter>
-    </ClCompile>
     <ClCompile Include="Level02.cpp">
       <Filter>Source Files\Levels</Filter>
     </ClCompile>
@@ -100,6 +97,21 @@
     </ClCompile>
     <ClCompile Include="Weapon.cpp">
       <Filter>Source Files\Game Objects\Weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyShip.cpp">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClCompile>
+    <ClCompile Include="BioEnemyShip.cpp">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyShipLine.cpp">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyShipDiagonal.cpp">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyShipCircle.cpp">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -145,17 +157,26 @@
     <ClInclude Include="Blaster.h">
       <Filter>Source Files\Game Objects\Weapons</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyShip.h">
-      <Filter>Source Files\Game Objects\Ships</Filter>
-    </ClInclude>
-    <ClInclude Include="BioEnemyShip.h">
-      <Filter>Source Files\Game Objects\Ships</Filter>
-    </ClInclude>
     <ClInclude Include="Level02.h">
       <Filter>Source Files\Levels</Filter>
     </ClInclude>
     <ClInclude Include="Explosion.h">
       <Filter>Source Files\Game Objects\Misc</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyShip.h">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClInclude>
+    <ClInclude Include="BioEnemyShip.h">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyShipLine.h">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyShipDiagonal.h">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyShipCircle.h">
+      <Filter>Source Files\Game Objects\Ships\EnemyShip</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

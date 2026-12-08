@@ -6,6 +6,8 @@
 
 using namespace KatanaEngine;
 
+extern int gold;
+
 /** @brief The main game class for the Space Fighter game. */
 class SpaceFighter : public Game
 {

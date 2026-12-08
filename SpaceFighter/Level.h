@@ -1,6 +1,6 @@
 
 #pragma once
-
+#include "GameplayScreen.h"
 #include "KatanaEngine.h"
 #include "PlayerShip.h"
 #include "CollisionManager.h"

@@ -11,7 +11,7 @@ public:
 
 	/** @brief Creates a new instance of EnemyShip. */
 	EnemyShip();
-	virtual ~EnemyShip() { }
+	virtual ~EnemyShip() {}
 
 	/** @brief Loads the content for the enemy ship.
 		@param resourceManager A reference to the game's resource manager,
@@ -28,7 +28,7 @@ public:
 	virtual void Initialize(const Vector2 position, const double delaySeconds);
 
 	/** @brief Fires a weapon from the enemy ship. */
-	virtual void Fire() { }
+	virtual void Fire() {}
 
 	/** @brief Applies damage to the ship.
 		@param damage The amount of damage to apply. */

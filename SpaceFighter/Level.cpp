@@ -3,6 +3,7 @@
 #include "EnemyShip.h"
 #include "Blaster.h"
 #include "GameplayScreen.h"
+#include "SpaceFighter.h"
 
 std::vector<Explosion *> Level::s_explosions;
 
@@ -88,6 +89,8 @@ Level::~Level()
 void Level::LoadContent(ResourceManager& resourceManager)
 {
 	m_pPlayerShip->LoadContent(resourceManager);
+	Font::SetLoadSize(20, true);
+	m_pGoldFont = resourceManager.Load<Font>("Fonts\\arial.ttf");
 
 	// Setup explosions if they haven't been already
 	Explosion* pExplosion;
@@ -247,6 +250,9 @@ void Level::Draw(SpriteBatch& spriteBatch)
 		GameObject *pGameObject = (*m_gameObjectIt);
 		pGameObject->Draw(spriteBatch);
 	}
+	std::string goldText = "Gold: " + std::to_string(gold);
+	spriteBatch.DrawString(pFont, &goldText,
+		Vector2((float)Game::GetScreenWidth() - 20, 20), Color::YELLOW * alpha, TextAlign::Right);
 
 	spriteBatch.End();
 

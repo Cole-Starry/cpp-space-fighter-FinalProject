@@ -1,5 +1,6 @@
 
 #include "EnemyShip.h"
+#include "SpaceFighter.h"
 
 
 EnemyShip::EnemyShip()
@@ -42,5 +43,7 @@ void EnemyShip::Initialize(const Vector2 position, const double delaySeconds)
 
 void EnemyShip::Hit(const float damage)
 {
+	const float hitPointsBefore = GetHitPoints();
 	Ship::Hit(damage);
+	if (hitPointsBefore > 0 && GetHitPoints() <= 0) ++gold;
 }
