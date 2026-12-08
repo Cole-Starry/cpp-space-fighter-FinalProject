@@ -52,6 +52,9 @@ void MainMenuScreen::LoadContent(ResourceManager& resourceManager)
 	GetMenuItem(QUIT)->SetOnSelect(std::bind(&MainMenuScreen::Exit, this));
 }
 
+
+
+
 void MainMenuScreen::Update(const GameTime& gameTime)
 {
 	bool isSelected = false;

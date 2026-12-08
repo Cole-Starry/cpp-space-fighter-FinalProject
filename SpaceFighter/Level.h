@@ -1,10 +1,26 @@
-
+#include <iostream>
+#include <conio.h>
+#include <string>
+#include <array>
+#include <cctype>
 #pragma once
 #include "GameplayScreen.h"
 #include "KatanaEngine.h"
 #include "PlayerShip.h"
 #include "CollisionManager.h"
 #include "Explosion.h"
+
+using namespace std;
+
+
+const int UpgradeSize = 7;
+
+struct Upgrade {
+	string Description;
+	int cost;
+	int max;
+	string acronym;
+};
 
 using namespace KatanaEngine;
 
@@ -61,6 +77,8 @@ public:
 	/** @brief Set the background texture for the level.
 		@param pBackground A pointer to the texture to use as the background. */
 	virtual void SetBackground(Texture* pBackground) { m_pBackground = pBackground; }
+
+	virtual void Console(array<Upgrade, UpgradeSize>& Upgrades);
 
 	/** @brief Get the alpha value of the screen.
 		@return The alpha value of the screen. */
@@ -140,6 +158,8 @@ private:
 	AudioSample* m_pAudio = nullptr;
 
 	Texture* m_pBackground = nullptr;
+
+	ResourceManager* m_pResourceManager = nullptr;
 
 	std::vector<GameObject*>* m_pSectors;
 

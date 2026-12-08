@@ -62,6 +62,11 @@ public:
 		@param hitPoints The max hit points of the ship. */
 	virtual void SetMaxHitPoints(const float hitPoints) { m_maxHitPoints = hitPoints; }
 
+	virtual float GetHitPoints() const { return m_hitPoints; }
+
+	virtual float GetMaxHitPoints() const { return m_maxHitPoints; }
+
+	virtual void SetHitPoints(const float hitPoints);
 
 	virtual IAttachment* GetAttachment(const std::string& key);
 
@@ -85,15 +90,6 @@ protected:
 		if (m_attachments.find(key) == m_attachments.end()) return nullptr;
 		return dynamic_cast<Weapon *>(m_attachments[key]);
 	}
-
-	/** @brief Gets the current hit points of the ship.
-		@return Returns the current hit points of the ship. */
-	virtual float GetHitPoints() const { return m_hitPoints; }
-
-	/** @brief Gets the max hit points of the ship.
-		@return Returns the max hit points of the ship. */
-	virtual float GetMaxHitPoints() const { return m_maxHitPoints; }
-
 
 private:
 

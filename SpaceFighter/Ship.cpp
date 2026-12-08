@@ -51,6 +51,10 @@ IAttachment* Ship::GetAttachment(const int index)
 	return nullptr;
 }
 
+void Ship::SetHitPoints(const float hitPoints) {
+	m_hitPoints = hitPoints;
+}
+
 void Ship::Initialize()
 {
 	m_hitPoints = m_maxHitPoints;
