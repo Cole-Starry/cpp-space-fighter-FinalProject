@@ -21,3 +21,8 @@ void Blaster::Fire(TriggerType triggerType)
 	pProjectile->Activate(GetPosition(), IsAttachedToPlayer());
 	m_cooldown = m_cooldownSeconds;
 }
+
+Projectile* Blaster::GetProjectiles() {
+return GetProjectile();
+}
+

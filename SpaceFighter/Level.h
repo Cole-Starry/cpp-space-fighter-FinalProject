@@ -3,6 +3,7 @@
 #include <string>
 #include <array>
 #include <cctype>
+#include <random>
 #pragma once
 #include "GameplayScreen.h"
 #include "KatanaEngine.h"
@@ -21,6 +22,8 @@ struct Upgrade {
 	int max;
 	string acronym;
 };
+
+
 
 using namespace KatanaEngine;
 
@@ -127,8 +130,21 @@ public:
 		return pClosest;
 	}
 
+	virtual void EnemySpawnWave(int Diffuclty, float& delay, Texture* pTexture, Level* CurrentLevel);
 
 protected:
+
+	virtual void SetDifficultyProgression(const int baseDifficulty, const float increaseIntervalSeconds)
+	{
+		m_baseDifficulty = baseDifficulty;
+		m_difficultyInterval = increaseIntervalSeconds;
+		m_difficulty = baseDifficulty;
+	}
+
+	virtual int GetDifficultyForTime(const float elapsedSeconds) const
+	{
+		return m_baseDifficulty + static_cast<int>(elapsedSeconds / m_difficultyInterval);
+	}
 
 	/** @brief Get a pointer to the collision manager.
 		@return A pointer to the collision manager. */
@@ -161,6 +177,11 @@ private:
 
 	ResourceManager* m_pResourceManager = nullptr;
 
+	float m_elapsedTime = 0;
+	float m_difficultyInterval = 25;
+	int m_baseDifficulty = 3;
+	int m_difficulty = 3;
+
 	std::vector<GameObject*>* m_pSectors;
 
 	Vector2 m_sectorCount;
@@ -173,6 +194,15 @@ private:
 
 	PlayerShip* m_pPlayerShip;
 	std::vector<Projectile*> m_projectiles;
+	array<Upgrade, UpgradeSize> m_upgrades = {{
+		{"Ship Speed", 5, 3, "SS"},
+		{"Ship Health", 3, 99, "SH"},
+		{"Fire Rate", 8, 3, "FR"},
+		{"Bullet Speed", 3, 3, "BS"},
+		{"Bullet Damage", 8, 9, "BD"},
+		{"Upgrade Discount", 5, 2, "UD"},
+		{"Max Heal", 2, 99, "MH"}
+	}};
 
 	void CheckCollisions(std::vector<GameObject*>& sector);
 

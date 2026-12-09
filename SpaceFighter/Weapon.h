@@ -85,8 +85,14 @@ public:
 		@return Gets the type. */
 	virtual std::string GetAttachmentType() const override { return "Weapon"; }
 
+	
 
 protected:
+
+/** @brief Get a projectile from the pool.
+		@return A pointer to a projectile.
+		@remark This helps us avoid instantiating projectiles while the level is running. */
+	virtual Projectile* GetProjectile();
 
 	/** @brief Get the game object that the weapon is attached to.
 		@return A pointer to the game object. */
@@ -96,10 +102,8 @@ protected:
 		@return The screen position of the weapon. */
 	virtual Vector2 GetPosition() const { return m_pGameObject->GetPosition() + m_offset; }
 
-	/** @brief Get a projectile from the pool.
-		@return A pointer to a projectile.
-		@remark This helps us avoid instantiating projectiles while the level is running. */
-	virtual Projectile *GetProjectile();
+	
+	
 
 
 private:

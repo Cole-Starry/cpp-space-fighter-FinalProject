@@ -3,10 +3,20 @@
 #include "Blaster.h"
 #include "GameplayScreen.h"
 #include "SpaceFighter.h"
+#include "BioEnemyShip.h"
+#include "EnemyShipLine.h"
+#include "EnemyShipDiagonal.h"
+#include "EnemyShipCircle.h"
+
+using namespace std;
 
 vector<Explosion*> Level::s_explosions;
 
-bool InputUpgrade(Upgrade upgrade, array<Upgrade, UpgradeSize>& upgrades, PlayerShip* pPlayerShip);
+random_device rd;
+mt19937 gen(rd());
+
+bool InputUpgrade(Upgrade& upgrade, array<Upgrade, UpgradeSize>& upgrades, PlayerShip* pPlayerShip,
+	vector<Projectile*>& projectiles);
 string AllCap(string s);
 
 // Collision Callback Functions
@@ -27,7 +37,7 @@ void PlayerCollidesWithEnemy(GameObject* pObject1, GameObject* pObject2)
 	bool m = pObject1->HasMask(CollisionType::Player);
 	PlayerShip* pPlayerShip = (PlayerShip*)((m) ? pObject1 : pObject2);
 	EnemyShip* pEnemyShip = (EnemyShip*)((!m) ? pObject1 : pObject2);
-	pPlayerShip->Hit(std::numeric_limits<float>::max());
+	pPlayerShip->Hit(pEnemyShip->GetHitPoints());
 	pEnemyShip->Hit(std::numeric_limits<float>::max());
 }
 
@@ -116,14 +126,20 @@ void Level::LoadContent(ResourceManager& resourceManager)
 
 void Level::HandleInput(const InputState& input)
 {
-	if (IsScreenTransitioning()) return;
-
+	if (input.IsNewKeyPress(Key::Q))
+	{
+		Console(m_upgrades);
+		return;
+	}
 	m_pPlayerShip->HandleInput(input);
 }
 
 
 void Level::Update(const GameTime& gameTime)
 {
+	m_elapsedTime += gameTime.GetElapsedTime();
+	m_difficulty = GetDifficultyForTime(m_elapsedTime);
+
 	for (unsigned int i = 0; i < m_totalSectorCount; i++)
 	{
 		m_pSectors[i].clear();
@@ -168,40 +184,43 @@ void Level::Console(array<Upgrade, UpgradeSize>& Upgrades)
 		system("cls");
 		cout << AfterMessage;
 		AfterMessage = "";
-		cout << "To Buy an Upgrade Please Input the Upgrades Description or it's Acronym(ie: Ship Health -> SH)\nTo Exit Please Input Exit\n";
+		cout << "To Buy an Upgrade Please Input the Upgrades Name or it's Acronym(ie: Ship Health -> SH)\nTo Exit Please Input Exit\n";
 		cout << "Gold: " << to_string(gold) << "\nShip Upgrades: \n";
-		for each(Upgrade upgrade in Upgrades)
+		for (Upgrade& upgrade : Upgrades)
 		{
 			if (upgrade.max > 0)
 			{
-				cout << "	" << upgrade.Description << " Cost: " << upgrade.cost << "\n";
+				cout << "	" << upgrade.Description << " | Cost: " << upgrade.cost << "\n";
 			}
 		}
-		string input; cin >> input; input = AllCap(input);
-		if (input._Equal("Exit"))
+		string input; 
+		getline(cin >> ws, input);
+		input = AllCap(input);
+		if (input==("EXIT"))
 		{
 			continues = false;
 		}
+		if (input == "G")gold = 999;
 		else
 		{
-			for each(Upgrade upgrade in Upgrades)
+			for (Upgrade& upgrade : Upgrades)
 				if (input == AllCap(upgrade.Description) || input == AllCap(upgrade.acronym))
 				{
 					if (gold >= upgrade.cost)
 					{
 						if (upgrade.max > 0)
 						{
-							if (InputUpgrade(upgrade, Upgrades, m_pPlayerShip)) AfterMessage = "Purchase Successful: "+upgrade.Description+"\n\n";
+							if (InputUpgrade(upgrade, Upgrades, m_pPlayerShip, m_projectiles)) AfterMessage = "Purchase Successful: " + upgrade.Description + "\n\n";
 							else AfterMessage = "Purchase Failed: ????????\n\n";
 						}
 						else
 						{
-							AfterMessage = "Purchase Failed: "+upgrade.Description+" Maxed\n\n";
+							AfterMessage = "Purchase Failed: " + upgrade.Description + " Maxed\n\n";
 						}
 					}
 					else
 					{
-						AfterMessage = "Purchase Failed: Insufficient Funds for "+upgrade.Description+"\n\n";
+						AfterMessage = "Purchase Failed: Insufficient Funds for " + upgrade.Description + "\n\n";
 					}
 					break;
 				}
@@ -211,24 +230,27 @@ void Level::Console(array<Upgrade, UpgradeSize>& Upgrades)
 			}
 		}
 	}
+	system("cls");
 }
 
-bool InputUpgrade(Upgrade upgrade, array<Upgrade, UpgradeSize>& upgrades, PlayerShip* pPlayerShip)
+bool InputUpgrade(Upgrade& upgrade, array<Upgrade, UpgradeSize>& upgrades, PlayerShip* pPlayerShip,
+	std::vector<Projectile*>& projectiles)
 {
 	/*array<Upgrade, UpgradeSize> Upgrades =
 	{ {
 		{"Ship Speed", 5, 3,"SS"},   [0]
 		{"Ship Health",3,99,"SH"},   [1]
 		{"Fire Rate",8,3,"FR"},      [2]
-		{"Bullet Speed",3,3,"BS"},   [3]
+		{"Bullet Speed",2,4,"BS"},   [3]
 		{"Bullet Damage",8,2,"BD"},  [4]
 		{"Upgrade Discount",5,2,"UD"}[5]
 		{"Max Heal",2,99,"MH"}       [6]
 	} };*/
+	auto* blaster = dynamic_cast<Blaster*>(pPlayerShip->GetAttachment("Main Blaster"));
 	gold -= upgrade.cost;
-	for (int i = 0; i > upgrades.size(); i++)
+	for (Upgrade& upgradeA : upgrades)
 	{
-		if (upgrade.acronym == upgrades[i].acronym) upgrades[i].max--;
+		if (upgrade.acronym == upgradeA.acronym) upgradeA.max--;
 	}
 	if (upgrade.acronym == "SS")
 	{
@@ -238,28 +260,40 @@ bool InputUpgrade(Upgrade upgrade, array<Upgrade, UpgradeSize>& upgrades, Player
 	}
 	else if (upgrade.acronym == "SH")
 	{
-		
+		upgrade.cost += pPlayerShip->GetMaxHitPoints()/5;
+		pPlayerShip->SetMaxHitPoints(pPlayerShip->GetMaxHitPoints() + 1);
+		pPlayerShip->SetHitPoints(pPlayerShip->GetHitPoints() + 1);
 	}
 	else if (upgrade.acronym == "FR")
 	{
-
+		upgrade.cost +=6;
+		blaster->SetCooldownSeconds(blaster->GetCooldownSeconds() - (0.0875));
+		if (blaster->GetCooldownSeconds() < 0.0875)
+		{
+			blaster->SetCooldownSeconds(0.0875);
+		}
 	}
 	else if (upgrade.acronym == "BS")
 	{
-
+		for (Projectile* projectile : projectiles)
+		{
+			if (projectile) projectile->SetSpeed(projectile->GetSpeed() + 250);
+		}
 	}
 	else if (upgrade.acronym == "BD")
 	{
-
-	}
-	else if(upgrade.acronym == "UD")
-	{
-		for (int i = 0; i > upgrades.size(); i++)
+		for (Projectile* projectile : projectiles)
 		{
-			if(upgrades[i].cost>1)
-			upgrades[i].cost -= 1;
+			if (projectile) projectile->SetDamage(projectile->GetDamage() + 1);
 		}
-		
+	}
+	else if (upgrade.acronym == "UD")
+	{
+		for (Upgrade& UpgradeA : upgrades)
+		{
+			if (UpgradeA.acronym != "UD" && UpgradeA.cost > 1) { UpgradeA.cost -= 1; }
+		}
+
 	}
 	else if (upgrade.acronym == "MH")
 	{
@@ -277,7 +311,7 @@ string AllCap(string s)
 	string done = "";
 	for each(char c in s)
 	{
-		if(c!=' ')done += toupper(c);
+		if (c != ' ')done += toupper(c);
 	}
 	return done;
 }
@@ -375,6 +409,7 @@ void Level::CheckCollisions(std::vector<GameObject*>& gameObjects)
 
 void Level::Draw(SpriteBatch& spriteBatch)
 {
+	
 	spriteBatch.Begin();
 
 	const float alpha = GetGameplayScreen()->GetAlpha();
@@ -387,10 +422,17 @@ void Level::Draw(SpriteBatch& spriteBatch)
 		GameObject* pGameObject = (*m_gameObjectIt);
 		pGameObject->Draw(spriteBatch);
 	}
-	string goldText = "Gold: " + to_string(gold);
+	
 	Font* pFont = m_pResourceManager->Load<Font>("Fonts\\arial.ttf");
-	spriteBatch.DrawString(pFont, &goldText,
-		Vector2((float)Game::GetScreenWidth() - 20, 20), Color::YELLOW * alpha, TextAlign::Right);
+	string goldText = "Gold: " + to_string(gold);
+	string HealthText = "Health: " + to_string((int)m_pPlayerShip->GetHitPoints())+"/"+ to_string((int)m_pPlayerShip->GetMaxHitPoints());
+	string ShopText = "Press 'Q' to Start the Shop in the Console";
+	string Difficulty = "Difficulty: " + to_string(m_difficulty);
+
+	spriteBatch.DrawString(pFont, &goldText,Vector2((float)Game::GetScreenWidth() - 20, 20), Color::YELLOW, TextAlign::Right);
+	spriteBatch.DrawString(pFont, &HealthText,Vector2((float)20, 40), Color::RED, TextAlign::Left);
+	spriteBatch.DrawString(pFont, &ShopText, Vector2((float)Game::GetScreenWidth()/2, 20), Color::BLUE, TextAlign::Center);
+	spriteBatch.DrawString(pFont, &Difficulty, Vector2((float)20, 70), Color::PURPLE, TextAlign::Left);
 
 	spriteBatch.End();
 
@@ -398,4 +440,53 @@ void Level::Draw(SpriteBatch& spriteBatch)
 	spriteBatch.Begin(SpriteSortMode::Deferred, BlendState::Additive);
 	for (Explosion* pExplosion : s_explosions) pExplosion->Draw(spriteBatch);
 	spriteBatch.End();
+}
+
+void Level::EnemySpawnWave(int Diffuclty,float& delay, Texture* pTexture, Level* CurrentLevel)
+{
+	uniform_int_distribution<> Delay(2, max(4, 30 / Diffuclty));
+	uniform_int_distribution<> Health(max(1, Diffuclty / 2), Diffuclty);
+	uniform_int_distribution<> Enemynum(max(1,Diffuclty / 2), Diffuclty*2.5);
+	uniform_int_distribution<> Type(0,4);
+	uniform_int_distribution<> Screen(5, 95);
+	Vector2 position;
+	delay += Delay(gen);
+	int type = Type(gen);
+	int EnemyNum = Enemynum(gen);
+	for (int i = 0; i < EnemyNum; i++)
+	{
+		int distance = Screen(gen);
+		if (type == 1) distance = 50;
+		position.Set((distance/100.0)*Game::GetScreenWidth(), -pTexture->GetCenter().Y);
+		EnemyShip* pEnemy = nullptr;
+		if ((type == 1) && (type != 4 || Type(gen) >= 3))
+		{
+			EnemyShipLine* pLineEnemy = new EnemyShipLine();
+			pLineEnemy->SetTexture(pTexture);
+			pEnemy = pLineEnemy;
+		}
+		else if ((type == 2) && (type != 4 || Type(gen) >= 3))
+		{
+			EnemyShipDiagonal* pDiagonalEnemy = new EnemyShipDiagonal();
+			pDiagonalEnemy->SetTexture(pTexture);
+			pEnemy = pDiagonalEnemy;
+		}
+		else if ((type == 3) && (type != 4 || Type(gen) >= 3))
+		{
+			EnemyShipCircle* pCircleEnemy = new EnemyShipCircle();
+			pCircleEnemy->SetTexture(pTexture);
+			pEnemy = pCircleEnemy;
+		}
+		else
+		{
+			BioEnemyShip* pBioEnemy = new BioEnemyShip();
+			pBioEnemy->SetTexture(pTexture);
+			pEnemy = pBioEnemy;
+		}
+		pEnemy->SetMaxHitPoints(Health(gen));
+		pEnemy->SetHitPoints(pEnemy->GetMaxHitPoints());
+		pEnemy->SetCurrentLevel(CurrentLevel);
+		pEnemy->Initialize(position, (float)delay);
+		CurrentLevel->AddGameObject(pEnemy);
+	}
 }

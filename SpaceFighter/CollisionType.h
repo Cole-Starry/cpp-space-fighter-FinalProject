@@ -25,6 +25,7 @@ public:
 
 	static const CollisionType Ship;
 	static const CollisionType Projectile;
+	static const CollisionType Shop;
 
 	CollisionType &CollisionType::operator=(const CollisionType &type)
 	{
