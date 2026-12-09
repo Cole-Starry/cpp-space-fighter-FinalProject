@@ -9,7 +9,7 @@ void Level01::LoadContent(ResourceManager& resourceManager)
 	SetBackground(resourceManager.Load<Texture>("Textures\\SpaceBackground01.png"));
 	
 	float delay = 0;
-	while (true)
+	for(int i = 0; i<100; i++)
 	{
 		EnemySpawnWave(GetDifficultyForTime(delay), delay, pTexture, this);
 	}
